@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Let's Go Fly | حجز طيران وفنادق من العراق</title>
+<meta name="description" content="احجز رحلات الطيران والفنادق من بغداد وأربيل والبصرة والنجف إلى إسطنبول ودبي وأنطاليا والقاهرة وبيروت. تأكيد عبر واتساب ودفع نقدي في المكتب.">
+<meta property="og:title" content="Let's Go Fly | حجز طيران وفنادق من العراق">
+<meta property="og:description" content="رحلات وفنادق من بغداد وأربيل والبصرة والنجف، تأكيد عبر واتساب.">
+<!-- TODO before launch: add a 1200x630 share image and uncomment -->
+<!-- <meta property="og:image" content="https://YOUR-DOMAIN/og.png"> -->
+<meta name="theme-color" content="#1E4A9A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;800&family=Readex+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="demo-bar" id="demoBar" data-i18n="demo.bar">الأسعار والمواعيد المعروضة تجريبية حالياً، والحجز الفعلي يتم بعد تأكيد المكتب.</div>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#" aria-label="Let's Go Fly">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="9" fill="#1E4A9A"/>
+        <path d="M8 23.5 33 12l-6.4 18.5-5.8-6-4.2 4.1.6-6.3z" fill="#C99A2E"/>
+      </svg>
+      <span>Let's Go Fly</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <button class="nav-link" data-goto="flights" data-i18n="nav.flights">طيران</button>
+      <button class="nav-link" data-goto="hotels" data-i18n="nav.hotels">فنادق</button>
+      <a class="nav-link" href="#my-booking" data-i18n="nav.mybooking">حجوزاتي</a>
+    </nav>
+    <div class="topbar-actions">
+      <a class="phone" id="phoneLink" href="#" dir="ltr"></a>
+      <button class="lang" id="langBtn">English</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="hero">
+  <div class="hero-photo" id="heroPhoto"></div>
+  <div class="hero-shade"></div>
+  <div class="wrap hero-text">
+    <p class="hero-from" id="heroFrom"></p>
+    <h1 id="heroCity">إسطنبول</h1>
+    <p class="hero-meta" id="heroMeta"></p>
+  </div>
+  <a class="credit" id="heroCredit" href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>
+</section>
+
+<div class="wrap search-wrap">
+  <div class="search" id="search">
+    <div class="tabs" role="tablist">
+      <button class="tab is-active" role="tab" aria-selected="true" data-tab="flights" data-i18n="tab.flights">طيران</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="hotels" data-i18n="tab.hotels">فنادق</button>
+    </div>
+
+    <form class="form" id="flightForm" data-panel="flights">
+      <div class="trip-type" role="radiogroup">
+        <label><input type="radio" name="trip" value="return" checked> <span data-i18n="f.return">ذهاب وعودة</span></label>
+        <label><input type="radio" name="trip" value="oneway"> <span data-i18n="f.oneway">ذهاب فقط</span></label>
+      </div>
+      <div class="fields g-flights">
+        <label class="field">
+          <span data-i18n="f.from">من</span>
+          <select name="from" id="fFrom"></select>
+        </label>
+        <button type="button" class="swap" id="swapBtn" aria-label="Swap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12m0 0-3.5-3.5M19 7l-3.5 3.5M17 17H5m0 0 3.5-3.5M5 17l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <label class="field">
+          <span data-i18n="f.to">إلى</span>
+          <select name="to" id="fTo"></select>
+        </label>
+        <label class="field">
+          <span data-i18n="f.depart">المغادرة</span>
+          <input type="date" name="depart" required>
+        </label>
+        <label class="field" id="returnField">
+          <span data-i18n="f.returnDate">العودة</span>
+          <input type="date" name="ret">
+        </label>
+        <label class="field narrow">
+          <span data-i18n="f.pax">المسافرون</span>
+          <select name="adults">
+            <option value="1">1</option><option value="2" selected>2</option><option value="3">3</option>
+            <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+          </select>
+        </label>
+        <label class="field narrow">
+          <span data-i18n="f.cabin">الدرجة</span>
+          <select name="cabin">
+            <option value="economy" data-i18n="cabin.economy">سياحية</option>
+            <option value="business" data-i18n="cabin.business">رجال أعمال</option>
+          </select>
+        </label>
+        <button class="btn primary go" type="submit" data-i18n="f.search">ابحث عن رحلات</button>
+      </div>
+    </form>
+
+    <form class="form" id="hotelForm" data-panel="hotels" hidden>
+      <div class="fields g-hotels">
+        <label class="field">
+          <span data-i18n="h.city">المدينة</span>
+          <select name="city" id="hCity"></select>
+        </label>
+        <label class="field">
+          <span data-i18n="h.checkin">الدخول</span>
+          <input type="date" name="checkin" required>
+        </label>
+        <label class="field">
+          <span data-i18n="h.checkout">الخروج</span>
+          <input type="date" name="checkout" required>
+        </label>
+        <label class="field narrow">
+          <span data-i18n="h.guests">الضيوف</span>
+          <select name="adults">
+            <option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option>
+          </select>
+        </label>
+        <label class="field narrow">
+          <span data-i18n="h.rooms">الغرف</span>
+          <select name="rooms"><option>1</option><option>2</option><option>3</option></select>
+        </label>
+        <button class="btn primary go" type="submit" data-i18n="h.search">ابحث عن فنادق</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<main class="wrap results" id="resultsWrap" hidden>
+  <div class="results-head">
+    <div>
+      <h2 id="resultsTitle"></h2>
+      <p class="sub" id="resultsMeta"></p>
+    </div>
+    <div class="head-tools">
+      <button type="button" class="btn quiet" id="filterToggle" data-i18n="fl.toggle">الفلاتر</button>
+      <label class="sort">
+        <span data-i18n="sort.label">ترتيب حسب</span>
+        <select id="sortSel"></select>
+      </label>
+    </div>
+  </div>
+  <div class="results-grid">
+    <aside class="filters" id="filters" aria-label="Filters"></aside>
+    <section class="list" id="list" aria-live="polite"></section>
+  </div>
+</main>
+
+<section class="wrap popular" id="destinations">
+  <div class="section-head">
+    <h2 id="popTitle">رحلات من بغداد</h2>
+    <p class="sub" data-i18n="pop.sub">أسعار ذهاب وعودة للشخص الواحد، تبدأ من</p>
+  </div>
+  <div class="mosaic" id="destGrid"></div>
+</section>
+
+<section class="wrap office">
+  <div class="office-col">
+    <h3 data-i18n="office.how">كيف يتم الحجز</h3>
+    <ol class="steps">
+      <li data-i18n="office.s1">تختار الرحلة أو الفندق وترسل الطلب.</li>
+      <li data-i18n="office.s2">نتأكد من السعر ونرد عليك بواتساب.</li>
+      <li data-i18n="office.s3">تدفع بالمكتب أو بالتحويل، ونرسل لك التذكرة.</li>
+    </ol>
+  </div>
+  <div class="office-col">
+    <h3 data-i18n="office.pay">طرق الدفع</h3>
+    <p data-i18n="office.payText">نقداً في المكتب، زين كاش، فاست بي، أو تحويل بنكي.</p>
+  </div>
+  <div class="office-col">
+    <h3 data-i18n="office.visit">المكتب</h3>
+    <p id="officeAddr"></p>
+    <p class="sub" id="officeHours"></p>
+  </div>
+</section>
+
+<section class="wrap lookup" id="my-booking">
+  <div>
+    <h2 data-i18n="lookup.title">تابع حجزك</h2>
+    <p class="sub" data-i18n="lookup.sub">اكتب رقم الحجز اللي وصلك بعد الطلب.</p>
+  </div>
+  <form id="lookupForm" class="lookup-form">
+    <input name="ref" placeholder="LGF-XXXXXX" autocomplete="off" aria-label="Booking reference" required>
+    <button class="btn primary" data-i18n="lookup.btn">عرض الحجز</button>
+  </form>
+  <div id="lookupOut"></div>
+</section>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <span>© <span id="year"></span> Let's Go Fly</span>
+    <span class="sub" data-i18n="footer.photos">الصور من Unsplash</span>
+  </div>
+</footer>
+
+<dialog id="bookDlg" class="dlg" aria-labelledby="dlgTitle">
+  <div id="bookBody"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
