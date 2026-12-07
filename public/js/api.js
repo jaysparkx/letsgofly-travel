@@ -144,6 +144,18 @@
     if (CFG.mode === "live") {
       try { await post(CFG.endpoints.book, record); } catch (e) { console.warn("book endpoint failed; kept locally", e); }
     }
+    // eWAY: create the order and get the approval link the customer opens to pay the first part.
+    if (record.plan && CFG.eway && CFG.eway.mode === "live") {
+      try {
+        const { approvalUrl } = await post(CFG.eway.endpoint, {
+          ref, amount: record.offer.total, currency: record.offer.currency,
+          months: record.plan.months, kind: record.kind,
+          description: record.kind === "flights" ? record.offer.airline.name.en : record.offer.name,
+          customer: { name: record.customer.name, phone: record.customer.phone }
+        });
+        record.ewayUrl = approvalUrl || null;
+      } catch (e) { console.warn("eWAY order failed", e); }
+    }
     const all = JSON.parse(localStorage.getItem("lgf_bookings") || "{}");
     all[ref] = record;
     localStorage.setItem("lgf_bookings", JSON.stringify(all));

@@ -17,6 +17,10 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- eWAY W mark (master: red upper-left piece) -->
+  <symbol id="eway-w" viewBox="0 0 2180 1400"><polygon points="0,0 400,0 542.9,400 142.9,400" fill="#E3242B"/><polygon points="890,0 1290,0 790,1400 390,1400" fill="currentColor"/><polygon points="1780,0 2180,0 1680,1400 1280,1400 1137.1,1000 1422.9,1000" fill="currentColor"/></symbol>
+</svg>
 
 <div class="demo-bar" id="demoBar" data-i18n="demo.bar">الأسعار والمواعيد المعروضة تجريبية حالياً، والحجز الفعلي يتم بعد تأكيد المكتب.</div>
 
@@ -129,6 +133,11 @@
         <button class="btn primary go" type="submit" data-i18n="h.search">ابحث عن فنادق</button>
       </div>
     </form>
+  </div>
+  <div class="eway-strip">
+    <span class="eway-logo" aria-label="eWAY"><span>e</span><svg viewBox="0 0 2180 1400" aria-hidden="true"><use href="#eway-w"/></svg><span>AY</span></span>
+    <span data-i18n="ew.strip">احجز الآن وقسّط على شهرين إلى 12 شهراً مع eWAY. الدفعة الأولى عند الحجز.</span>
+    <a id="ewayAbout" href="https://eway.now" target="_blank" rel="noopener" data-i18n="ew.how">كيف يعمل</a>
   </div>
 </div>
 

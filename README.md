@@ -1,10 +1,10 @@
 # Let's Go Fly: flights and hotels booking site
 
-A booking website for an Iraqi travel agency. Customers search flights and hotels from Baghdad, Erbil, Basra, Najaf and Sulaymaniyah, pick an offer, and send a booking request. The office confirms on WhatsApp and takes payment (cash, Zain Cash, FastPay or bank transfer).
+A booking website for an Iraqi travel agency. Customers search flights and hotels from Baghdad, Erbil, Basra, Najaf and Sulaymaniyah, pick an offer, and send a booking request. **eWAY pay-later is the main payment option**: the customer splits the price over 2 to 12 months. Cash, Zain Cash, FastPay or bank transfer are also offered.
 
 - Arabic first (right-to-left), with an English switch
 - Works on phones and desktops
-- No framework and no build step: plain HTML, CSS and JavaScript, plus three small Netlify Functions
+- No framework and no build step: plain HTML, CSS and JavaScript, plus four small Netlify Functions
 
 > **Current status: demo.** Prices, flight times and hotel rates are generated in the browser so the site can be shown before any supplier contract exists. Airline names, airline logos and destination photos are real. Hotel photos are generic room photos. The office address and phone are placeholders, and no WhatsApp number is set yet.
 
@@ -18,11 +18,12 @@ Live demo: https://letsgofly-travel.netlify.app
 2. [Project structure](#project-structure)
 3. [Run it on your computer](#run-it-on-your-computer)
 4. [Where real flights and hotels come from](#where-real-flights-and-hotels-come-from)
-5. [Go-live checklist](#go-live-checklist)
-6. [Switch from demo to real prices](#switch-from-demo-to-real-prices)
-7. [Deploying](#deploying)
-8. [What's not built yet](#whats-not-built-yet)
-9. [Costs](#costs)
+5. [Payment: eWAY pay-later](#payment-eway-pay-later)
+6. [Go-live checklist](#go-live-checklist)
+7. [Switch from demo to real prices](#switch-from-demo-to-real-prices)
+8. [Deploying](#deploying)
+9. [What's not built yet](#whats-not-built-yet)
+10. [Costs](#costs)
 
 ---
 
@@ -32,16 +33,18 @@ Live demo: https://letsgofly-travel.netlify.app
 Customer                     Website                          Office
 ────────                     ───────                          ──────
 Search flight / hotel  ──▶   Shows offers (demo or live)
+                             + "or from $X a month" (eWAY)
 Pick an offer          ──▶   Booking form: name, phone,
-                             payment method
+                             payment method (eWAY first,
+                             months slider, payment dates)
 Send request           ──▶   Reference LGF-XXXXXX
-                             + one tap to WhatsApp       ──▶  Staff check the price is
-                                                              still available, take payment,
-                                                              issue ticket / book room,
-                                                              reply on WhatsApp
+                             eWAY: link to eWAY approval  ──▶  eWAY confirms the first
+                             Other: one tap to WhatsApp        payment; staff check the
+                                                              price, issue ticket / book
+                                                              room, reply on WhatsApp
 ```
 
-This model is called **request to book**. It needs no online payment gateway, so it can launch first. Instant online booking with payment is a later step (see [What's not built yet](#whats-not-built-yet)).
+This model is called **request to book**. It can launch before any card gateway. Instant online booking with payment is a later step (see [What's not built yet](#whats-not-built-yet)).
 
 ## Project structure
 
@@ -58,6 +61,7 @@ netlify/functions/
   flights.js               live flight search through Duffel
   hotels.js                live hotel search through LiteAPI
   book.js                  saves booking requests (Netlify Blobs)
+  eway-order.js            creates the eWAY pay-later order, returns the approval link
 netlify.toml               Netlify settings
 serve.cjs                  local preview server (demo mode only)
 ```
@@ -106,6 +110,31 @@ You can't get airline or hotel inventory for free from airlines directly. You co
 
 **Start with Duffel for flights and LiteAPI for hotels.** Both give free test keys, so the site can show real prices before you sign a contract.
 
+## Payment: eWAY pay-later
+
+eWAY (https://eway.now) is the main payment option. The customer picks 2 to 12 months, pays the first part at checkout, then the rest monthly.
+
+What the site shows:
+- On every result: "or from $X a month" (the total split over 12 months).
+- In the booking form: eWAY is first and selected. A slider picks the months; the form shows today's payment, the monthly payment and every date.
+- The split shows the price only. The page says eWAY shows any fee and the full cost before the customer agrees, and it shows no fee numbers itself.
+
+How the money flow works with the eWAY engine:
+1. The customer sends the booking with eWAY selected.
+2. `netlify/functions/eway-order.js` calls `POST {EWAY_API_URL}/v1/orders` with the amount, the booking reference as the order id, the chosen months and a return link.
+3. eWAY returns an approval link. The site shows an "Open eWAY" button.
+4. The customer signs in to eWAY, confirms the plan, sees the full cost and pays the first part.
+5. eWAY sends `order.approved` to the shop's webhook. The office then issues the ticket or books the room. eWAY pays the agency; the customer repays eWAY.
+
+To turn it on:
+- [ ] Merchant account and API key from the eWAY team
+- [ ] Netlify environment variables: `EWAY_API_URL`, `EWAY_API_KEY`, `SITE_URL` (e.g. `https://letsgofly-travel.netlify.app`)
+- [ ] In `public/js/config.js` set `eway.mode` to `"live"` (it works with flights/hotels still in demo)
+- [ ] Confirm the field names in `eway-order.js` with the eWAY team: it follows the engine design and **has not been run against the engine yet**
+- [ ] Build the webhook for `order.approved` (not written yet), so staff see which bookings are paid
+
+In demo mode the form and plan work, but no eWAY order is created; the done screen says so.
+
 ## Go-live checklist
 
 ### 1. Business (the agency)
@@ -130,6 +159,7 @@ You can't get airline or hotel inventory for free from airlines directly. You co
   - `DUFFEL_TOKEN`
   - `LITEAPI_KEY`
   - `MARKUP_PCT` (e.g. `5`)
+  - `EWAY_API_URL`, `EWAY_API_KEY`, `SITE_URL` (see [Payment: eWAY pay-later](#payment-eway-pay-later))
 - [ ] Your own domain (e.g. `letsgofly.iq` or `.com`). HTTPS is automatic on Netlify.
 - [ ] A 1200×630 share image so links look good on WhatsApp and Instagram; then uncomment the `og:image` line in `public/index.html`
 
@@ -171,7 +201,8 @@ Netlify → the site → Site configuration → Build & deploy → Link reposito
 |---|---|
 | Staff page for booking requests | Requests are saved but staff can't see them except through WhatsApp |
 | Staff notifications | Office should get a ping for every request |
-| Online payment | Needed for instant booking without staff in the loop. Options: Zain Cash, FastPay, a Visa/Mastercard acquirer, or a BNPL partner |
+| eWAY webhook | `order.approved` should mark the booking as paid; the endpoint isn't written yet |
+| Card payment | Shown as "coming soon". Options: Zain Cash, FastPay, a Visa/Mastercard acquirer |
 | Issuing the booking by API | After payment: Duffel `POST /air/orders`, LiteAPI `prebook` + `book` |
 | Automatic e-ticket / hotel voucher | Email or WhatsApp after booking |
 | Customer accounts | "My booking" only finds requests made in the same browser |

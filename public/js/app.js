@@ -48,6 +48,18 @@
   const fromFare = (d) => Math.round(d.base * 1.42);
   // Only link to WhatsApp once a real office number is configured.
   const waOk = /^\d{11,15}$/.test(CFG.whatsapp || "");
+
+  // ---------- eWAY pay later ----------
+  const EW = CFG.eway || { minMonths: 2, maxMonths: 12, defaultMonths: 6, mode: "demo" };
+  const ewayLogo = (cls = "") => `<span class="eway-logo ${cls}" aria-label="eWAY"><span>e</span><svg viewBox="0 0 2180 1400" aria-hidden="true"><use href="#eway-w"/></svg><span>AY</span></span>`;
+  // Equal monthly parts in whole currency units; any remainder goes on today's payment.
+  function ewaySplit(total, months) {
+    const monthly = Math.floor(total / months);
+    const today = total - monthly * (months - 1);
+    const start = new Date();
+    const dates = Array.from({ length: months }, (_, i) => { const d = new Date(start); d.setMonth(d.getMonth() + i); return d.toISOString().slice(0, 10); });
+    return { months, today, monthly, dates };
+  }
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function toast(msg) {
@@ -102,6 +114,7 @@
     else $("#phoneLink").removeAttribute("href");
     $("#officeAddr").textContent = nm(CFG.office).address;
     $("#officeHours").textContent = nm(CFG.office).hours;
+    $("#ewayAbout").href = EW.about || "https://eway.now";
     fillSelects();
     renderDestinations();
     updateHero();
@@ -341,6 +354,7 @@
         <div>
           <div class="price">${money(x.pricePerPerson, x.currency)}</div>
           <div class="price-note">${t("r.perPerson")}, ${t("r.total", { p: money(x.total, x.currency) })}</div>
+          <div class="eway-line">${ewayLogo("sm")}<span>${t("ew.from", { p: `<bdi>${money(Math.ceil(x.total / EW.maxMonths), x.currency)}</bdi>` })}</span></div>
         </div>
         <button class="btn primary" data-book="${esc(x.id)}">${t("r.select")}</button>
       </div>
@@ -366,6 +380,7 @@
           <div class="price-note">${t("r.perNight")}</div>
           <div class="price-note">${nightsTxt}, ${t("r.total", { p: money(x.total, x.currency) })}</div>
           <div class="price-note" dir="ltr">≈ ${iqd(x.total)}</div>
+          <div class="eway-line">${ewayLogo("sm")}<span>${t("ew.from", { p: `<bdi>${money(Math.ceil(x.total / EW.maxMonths), x.currency)}</bdi>` })}</span></div>
         </div>
         <button class="btn primary" data-book="${esc(x.id)}">${t("r.book")}</button>
       </div>
@@ -407,14 +422,33 @@
         <label class="field full"><span>${t("b.notes")}</span><input name="notes"></label>
         <div class="field full"><span>${t("b.pay")}</span>
           <div class="pay-opts">
-            <label><input type="radio" name="pay" value="cash" checked> ${t("b.payCash")}</label>
+            <div class="pay-eway">
+              <label class="pay-eway-head"><input type="radio" name="pay" value="eway" checked>
+                <span class="pe-text"><strong>${t("ew.option")}</strong><small>${t("ew.optionSub")}</small></span>
+                ${ewayLogo()}
+              </label>
+              <div class="plan" id="ewPlan">
+                <div class="plan-months">
+                  <label for="ewMonths">${t("ew.months")}</label>
+                  <output id="ewMonthsOut"></output>
+                </div>
+                <input type="range" id="ewMonths" min="${EW.minMonths}" max="${EW.maxMonths}" step="1" value="${EW.defaultMonths}">
+                <div class="plan-split">
+                  <div><span class="sub">${t("ew.today")}</span><b id="ewToday"></b></div>
+                  <div><span class="sub" id="ewThenLabel"></span><b id="ewMonthly"></b></div>
+                </div>
+                <ol class="plan-dates" id="ewDates" aria-label="${t("ew.schedule")}"></ol>
+                <p class="plan-note">${t("ew.note")}</p>
+              </div>
+            </div>
+            <label><input type="radio" name="pay" value="cash"> ${t("b.payCash")}</label>
             <label><input type="radio" name="pay" value="transfer"> ${t("b.payTransfer")}</label>
             <label class="off"><input type="radio" name="pay" value="card" disabled> ${t("b.payCard")}</label>
           </div>
         </div>
         <div class="dlg-actions full">
           <button type="button" class="btn quiet" id="bkCancel">${t("b.cancel")}</button>
-          <button class="btn primary">${t("b.submit")}</button>
+          <button class="btn primary" id="bkSubmit">${t("ew.submit")}</button>
         </div>
       </form>
     </div>`;
@@ -422,14 +456,35 @@
     const close = () => dlg.close();
     $("#bkCancel").addEventListener("click", close);
     $("#bkX").addEventListener("click", close);
-    $("#bookForm").addEventListener("submit", async (e) => {
+
+    const form = $("#bookForm"), range = $("#ewMonths");
+    const drawPlan = () => {
+      const sp = ewaySplit(x.total, +range.value);
+      $("#ewMonthsOut").textContent = t("ew.monthsN", { n: sp.months });
+      $("#ewToday").textContent = money(sp.today, x.currency);
+      $("#ewMonthly").textContent = money(sp.monthly, x.currency);
+      $("#ewThenLabel").textContent = sp.months === 2 ? t("ew.then1") : t("ew.then", { n: sp.months - 1 });
+      $("#ewDates").innerHTML = sp.dates.map((d, i) => `<li><span>${i === 0 ? t("ew.today") : fmtDate(d)}</span><span>${money(i === 0 ? sp.today : sp.monthly, x.currency)}</span></li>`).join("");
+      range.style.setProperty("--fill", `${((sp.months - EW.minMonths) / (EW.maxMonths - EW.minMonths)) * 100}%`);
+    };
+    const syncPay = () => {
+      const eway = form.pay.value === "eway";
+      $("#ewPlan").hidden = !eway;
+      $("#bkSubmit").textContent = eway ? t("ew.submit") : t("b.submit");
+    };
+    range.addEventListener("input", drawPlan);
+    $$('input[name="pay"]', form).forEach((r) => r.addEventListener("change", syncPay));
+    drawPlan(); syncPay();
+
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const f = e.target;
       if (!f.name.value.trim() || !f.phone.value.trim()) { toast(t("b.required")); (f.name.value.trim() ? f.phone : f.name).focus(); return; }
       const rec = await API.requestBooking({
         kind, query: q, offer: x,
         customer: { name: f.name.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), notes: f.notes.value.trim() },
-        pay: f.pay.value
+        pay: f.pay.value,
+        plan: f.pay.value === "eway" ? ewaySplit(x.total, +range.value) : null
       });
       showDone(rec);
     });
@@ -445,7 +500,9 @@
     } else {
       lines.push(x.name, `${q.checkin} > ${q.checkout}`, `${t("b.guests")}: ${q.adults}, ${t("h.rooms")}: ${q.rooms}`);
     }
-    lines.push(`${t("b.totalL")}: ${money(x.total, x.currency)}`, `${rec.customer.name}, ${rec.customer.phone}`);
+    lines.push(`${t("b.totalL")}: ${money(x.total, x.currency)}`);
+    if (rec.plan) lines.push(t("ew.plan", { n: rec.plan.months, p: money(rec.plan.today, x.currency), m: money(rec.plan.monthly, x.currency) }));
+    lines.push(`${rec.customer.name}, ${rec.customer.phone}`);
     return lines.join("\n");
   }
 
@@ -456,8 +513,12 @@
       <h3 id="dlgTitle" style="font-family:var(--display);font-size:22px">${t("b.doneTitle")}</h3>
       <div class="sub" style="margin-top:10px">${t("b.doneText")}</div>
       <div class="ref">${rec.ref}</div>
-      <p>${t("b.doneNext")}</p>
+      ${rec.plan ? `
+      <div class="done-plan">${ewayLogo()}<span>${t("ew.plan", { n: rec.plan.months, p: `<bdi>${money(rec.plan.today, rec.offer.currency)}</bdi>`, m: `<bdi>${money(rec.plan.monthly, rec.offer.currency)}</bdi>` }).replace(/^eWAY: /, "")}</span></div>
+      <p>${t("ew.doneNext", { p: `<bdi>${money(rec.plan.today, rec.offer.currency)}</bdi>` })}</p>
+      ${rec.ewayUrl ? "" : `<p class="sub" style="margin-top:8px">${t("ew.demo")}</p>`}` : `<p>${t("b.doneNext")}</p>`}
       <div class="dlg-actions">
+        ${rec.ewayUrl ? `<a class="btn primary" href="${esc(rec.ewayUrl)}">${t("ew.open")}</a>` : ""}
         ${url ? `<a class="btn wa" href="${url}" target="_blank" rel="noopener">${t("b.openWa")}</a>` : ""}
         <button class="btn quiet" id="doneClose">${t("b.close")}</button>
       </div>
@@ -499,7 +560,7 @@
       const what = rec.kind === "flights" ? nm(rec.offer.airline.name) : rec.offer.name;
       out.innerHTML = `<div class="booking-line">
         <span class="ref-s">${rec.ref}</span>
-        <span>${esc(what)}, ${money(rec.offer.total, rec.offer.currency)}</span>
+        <span>${esc(what)}, ${money(rec.offer.total, rec.offer.currency)}${rec.plan ? `<br><span class="sub">${t("ew.plan", { n: rec.plan.months, p: `<bdi>${money(rec.plan.today, rec.offer.currency)}</bdi>`, m: `<bdi>${money(rec.plan.monthly, rec.offer.currency)}</bdi>` })}</span>` : ""}</span>
         <span class="status">${t("st.pending")}</span>
       </div>`;
     });

@@ -278,3 +278,49 @@ html[lang="en"] .hero h1 { letter-spacing: -.035em; font-weight: 600; }
 }
 
 #resultsWrap, #my-booking, #destinations { scroll-margin-top: 84px; }
+
+/* ---------- eWAY pay later ---------- */
+.eway-logo { display: inline-flex; align-items: center; gap: 0; direction: ltr; font-family: "Readex Pro", system-ui, sans-serif; font-weight: 600; font-size: 17px; letter-spacing: -.02em; color: var(--ink); line-height: 1; white-space: nowrap; }
+.eway-logo svg { width: 1.32em; height: .85em; margin: 0 .02em 0 .05em; color: var(--ink); }
+.eway-logo.sm { font-size: 13px; }
+
+.eway-strip { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding: 12px 16px; background: var(--grey); border-radius: 6px; font-size: 14px; color: var(--ink-2); }
+.eway-strip a { margin-inline-start: auto; font-weight: 500; text-decoration: none; }
+.eway-strip a:hover { text-decoration: underline; }
+
+.eway-line { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; color: var(--ink-2); }
+
+.pay-eway { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.pay-eway:has(input:checked) { border-color: var(--ink); }
+.pay-opts .pay-eway-head { border: 0; border-radius: 0; padding: 12px; gap: 10px; }
+.pay-opts .pay-eway-head:has(input:checked) { background: var(--white); }
+.pe-text { display: flex; flex-direction: column; line-height: 1.35; }
+.pe-text strong { font-weight: 600; font-size: 15px; }
+.pe-text small { color: var(--mute); font-size: 13px; }
+.pay-eway-head .eway-logo { margin-inline-start: auto; font-size: 18px; }
+
+.plan { border-top: 1px solid var(--line); padding: 14px 12px 12px; background: #fafbfc; display: grid; gap: 12px; }
+.plan-months { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--ink-2); }
+.plan-months output { font-weight: 600; color: var(--ink); font-size: 16px; }
+.plan-months label { all: unset; font-size: 14px; color: var(--ink-2); }
+.plan input[type=range] { width: 100%; height: 6px; appearance: none; -webkit-appearance: none; border-radius: 3px; background: linear-gradient(to right, var(--ink) var(--fill, 40%), var(--line) var(--fill, 40%)); outline: none; margin: 4px 0; }
+[dir="rtl"] .plan input[type=range] { background: linear-gradient(to left, var(--ink) var(--fill, 40%), var(--line) var(--fill, 40%)); }
+.plan input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); cursor: grab; }
+.plan input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); cursor: grab; }
+.plan input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--gold-tint); }
+.plan-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.plan-split > div { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; }
+.plan-split > div:first-child { border-color: var(--ink); }
+.plan-split b { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.plan-dates { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 4px 14px; font-size: 13px; color: var(--ink-2); max-height: 132px; overflow: auto; }
+.plan-dates li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dashed var(--line); font-variant-numeric: tabular-nums; }
+.plan-dates li:first-child { color: var(--ink); font-weight: 600; }
+.plan-note { font-size: 12.5px; color: var(--mute); }
+
+.done-plan { display: inline-flex; align-items: center; gap: 10px; background: var(--grey); border-radius: 6px; padding: 8px 14px; margin: 2px auto 12px; font-size: 14px; }
+.dlg-actions .btn.primary { text-decoration: none; }
+
+@media (max-width: 720px) {
+  .eway-strip a { margin-inline-start: 0; }
+  .pay-eway-head .eway-logo { font-size: 15px; }
+}
